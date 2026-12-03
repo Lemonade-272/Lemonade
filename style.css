@@ -1,0 +1,888 @@
+:root {
+  --bg-pastel-1: #f5ebff;
+  --bg-pastel-2: #e4ccff;
+  --purple-soft: #d8b4fe;
+  --purple-mid: #a855f7;
+  --purple-deep: #6b21a8;
+  --sky-dark: #190e2f;
+  --sky-mid: #2e1854;
+  --white: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100dvh;
+  background: linear-gradient(135deg, var(--bg-pastel-1), var(--bg-pastel-2));
+  color: var(--purple-deep);
+  overflow-x: hidden;
+  transition: background 1.2s ease, color 1s ease;
+}
+
+body.night-mode {
+  background: radial-gradient(circle at top, var(--sky-mid), var(--sky-dark));
+  color: var(--white);
+}
+
+#confetti-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 999;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.stage {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px;
+  text-align: center;
+  animation: fadeIn 0.8s ease;
+}
+
+.sky-stage {
+  justify-content: flex-start;
+  padding-top: 22px;
+  padding-bottom: 80px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Tombol Musik Pojok */
+.music-btn {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 100;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid var(--purple-soft);
+  color: var(--purple-deep);
+  padding: 7px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.82rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* ==========================================
+   TAHAP 1: AMPLOP, STEMPEL LILIN MERAH & HURUF SAMBUNG
+   ========================================== */
+.header-badge {
+  background: var(--white);
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-weight: 600;
+  margin-bottom: 36px;
+  box-shadow: 0 4px 15px rgba(168, 85, 247, 0.15);
+}
+
+.envelope-wrapper {
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.envelope-wrapper:hover {
+  transform: scale(1.04);
+}
+
+.envelope {
+  position: relative;
+  width: 310px;
+  height: 205px;
+  background: linear-gradient(145deg, #c084fc, #a855f7);
+  border-radius: 16px;
+  box-shadow: 0 18px 38px rgba(107, 33, 168, 0.28);
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+}
+
+.flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-left: 153px solid transparent;
+  border-right: 153px solid transparent;
+  border-top: 98px solid #9333ea;
+  transform-origin: top;
+  transition: transform 0.6s ease;
+  z-index: 3;
+}
+
+.envelope.open .flap {
+  transform: rotateX(180deg);
+}
+
+.envelope-pocket {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 125px;
+  background: linear-gradient(180deg, #d8b4fe 0%, #c084fc 100%);
+  clip-path: polygon(0 18%, 50% 0%, 100% 18%, 100% 100%, 0% 100%);
+  z-index: 2;
+}
+
+/* Stempel Lilin Merah di Tengah Tutup Surat */
+.wax-seal {
+  position: absolute;
+  top: 66px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  width: 50px;
+  height: 50px;
+  border-radius: 52% 48% 50% 50% / 48% 52% 48% 52%;
+  background: radial-gradient(circle at 32% 30%, #ef4444 0%, #dc2626 42%, #991b1b 85%, #7f1d1d 100%);
+  box-shadow:
+    0 5px 12px rgba(69, 10, 10, 0.45),
+    inset 0 2px 4px rgba(254, 202, 202, 0.45),
+    inset 0 -3px 6px rgba(69, 10, 10, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.3s ease;
+}
+
+.wax-seal-inner {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(254, 202, 202, 0.45);
+  box-shadow: inset 0 1px 3px rgba(69, 10, 10, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fecaca;
+  font-size: 1rem;
+  text-shadow: 0 1px 2px rgba(69, 10, 10, 0.8);
+}
+
+.envelope.open .wax-seal {
+  opacity: 0;
+}
+
+/* Kartu Nama Huruf Sambung */
+.recipient-tag {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 82%;
+  background: var(--white);
+  padding: 7px 14px;
+  border-radius: 10px;
+  z-index: 5;
+  box-shadow: 0 4px 12px rgba(107, 33, 168, 0.15);
+  display: flex;
+  flex-direction: column;
+  gap: 0px;
+}
+
+.recipient-tag span,
+.recipient-tag strong {
+  font-family: 'Dancing Script', 'Brush Script MT', 'Segoe Script', cursive;
+}
+
+.recipient-tag span {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #9333ea;
+  letter-spacing: 0.4px;
+}
+
+.recipient-tag strong {
+  font-size: 1.48rem;
+  font-weight: 700;
+  color: var(--purple-deep);
+  line-height: 1.2;
+}
+
+.hint-text {
+  margin-top: 20px;
+  font-size: 0.95rem;
+  opacity: 0.85;
+}
+
+/* ==========================================
+   GIMMICK MODAL
+   ========================================== */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(46, 24, 84, 0.55);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 500;
+  padding: 20px;
+}
+
+.modal-card {
+  background: var(--white);
+  color: var(--purple-deep);
+  padding: 28px 24px;
+  border-radius: 20px;
+  max-width: 380px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+}
+
+.modal-emoji {
+  font-size: 2.5rem;
+  margin-bottom: 10px;
+}
+
+.modal-card h2 {
+  margin-bottom: 10px;
+}
+
+.modal-card p {
+  margin-bottom: 24px;
+  line-height: 1.5;
+}
+
+.gimmick-buttons {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+  min-height: 48px;
+}
+
+.btn-primary, .btn-next {
+  background: linear-gradient(135deg, #a855f7, #7e22ce);
+  color: var(--white);
+  border: none;
+  padding: 12px 22px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(168, 85, 247, 0.35);
+  transition: transform 0.2s ease;
+  user-select: none;
+}
+
+.btn-primary:hover, .btn-next:hover {
+  transform: translateY(-2px);
+}
+
+.btn-secondary {
+  background: #f3e8ff;
+  color: var(--purple-deep);
+  border: 1px solid var(--purple-soft);
+  padding: 12px 18px;
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+/* ==========================================
+   TAHAP 2: KUE & LILIN MIKROFON
+   ========================================== */
+.pastel-title {
+  font-size: clamp(1.45rem, 5vw, 1.85rem);
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  margin-bottom: 32px;
+  opacity: 0.9;
+  max-width: 440px;
+  line-height: 1.5;
+}
+
+.cake-container {
+  margin: 16px 0 24px;
+  padding: 12px;
+}
+
+.cake {
+  position: relative;
+  width: 200px;
+  height: 155px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.candle {
+  width: 14px;
+  height: 44px;
+  background: repeating-linear-gradient(45deg, #fff, #fff 5px, #d8b4fe 5px, #d8b4fe 10px);
+  border-radius: 4px;
+  position: relative;
+  margin-bottom: -4px;
+  z-index: 3;
+}
+
+.flame {
+  position: absolute;
+  top: -24px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 16px;
+  height: 24px;
+  background: radial-gradient(circle, #fef08a 20%, #f97316 80%);
+  border-radius: 50% 50% 35% 35%;
+  box-shadow: 0 0 18px #fde047, 0 0 30px #fb923c;
+  animation: flicker 0.5s infinite alternate;
+  transform-origin: bottom center;
+  transition: transform 0.15s ease, opacity 0.2s ease;
+}
+
+.flame.blowing {
+  animation: none;
+  transform: translateX(-50%) rotate(34deg) scaleY(0.7);
+}
+
+.flame.out {
+  display: none;
+}
+
+.smoke {
+  position: absolute;
+  top: -32px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.3rem;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.smoke.rise {
+  animation: smokeUp 1.5s ease-out forwards;
+}
+
+@keyframes smokeUp {
+  0% { opacity: 0.9; transform: translate(-50%, 0) scale(0.8); }
+  100% { opacity: 0; transform: translate(-30%, -45px) scale(1.5); }
+}
+
+@keyframes flicker {
+  from { transform: translateX(-50%) scale(1) rotate(-3deg); }
+  to { transform: translateX(-50%) scale(1.1) rotate(3deg); }
+}
+
+.layer-top {
+  width: 140px;
+  height: 46px;
+  background: #e9d5ff;
+  border-radius: 12px 12px 0 0;
+  border-top: 8px solid #ffffff;
+  z-index: 2;
+  position: relative;
+}
+
+.layer-bottom {
+  width: 180px;
+  height: 56px;
+  background: #c084fc;
+  border-radius: 12px 12px 6px 6px;
+  border-top: 8px solid #f3e8ff;
+}
+
+.plate {
+  width: 210px;
+  height: 12px;
+  background: var(--white);
+  border-radius: 999px;
+  box-shadow: 0 6px 15px rgba(107, 33, 168, 0.2);
+}
+
+.blow-meter-wrap {
+  width: 250px;
+  margin-bottom: 18px;
+}
+
+.blow-meter-bar {
+  width: 100%;
+  height: 10px;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 6px;
+  border: 1px solid var(--purple-soft);
+}
+
+.blow-meter-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #c084fc, #7e22ce);
+  transition: width 0.1s linear;
+}
+
+.cake-controls {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+/* ==========================================
+   TAHAP 3: LANGIT MALAM, 6 BINTANG, POLAROID & SURAT
+   ========================================== */
+.sky-header h2 {
+  color: #e9d5ff;
+  font-size: 1.35rem;
+  margin-bottom: 4px;
+}
+
+.sky-header p {
+  color: #cbd5e1;
+  font-size: 0.86rem;
+  max-width: 440px;
+  line-height: 1.4;
+}
+
+.constellation-area {
+  position: relative;
+  width: 100%;
+  max-width: 255px;
+  height: auto;
+  aspect-ratio: 340 / 280;
+  margin: 8px auto 6px;
+}
+
+.constellation-lines {
+  width: 100%;
+  height: 100%;
+}
+
+.constellation-lines line {
+  stroke: rgba(216, 180, 254, 0.2);
+  stroke-width: 2.5;
+  stroke-dasharray: 5;
+  transition: stroke 0.6s ease;
+}
+
+.constellation-lines line.lit {
+  stroke: #e879f9;
+  stroke-dasharray: 0;
+  filter: drop-shadow(0 0 6px #e879f9);
+}
+
+.star-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: transparent;
+  border: none;
+  font-size: 1.45rem;
+  cursor: pointer;
+  filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.75));
+  animation: pulseStar 1.8s infinite alternate;
+  transition: transform 0.25s ease;
+  z-index: 5;
+}
+
+.star-node:hover {
+  transform: translate(-50%, -50%) scale(1.25);
+}
+
+.star-node.visited {
+  filter: drop-shadow(0 0 14px #f0abfc);
+  animation: none;
+}
+
+@keyframes pulseStar {
+  from { transform: translate(-50%, -50%) scale(0.95); opacity: 0.85; }
+  to { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+}
+
+.polaroid-container {
+  margin: 4px auto 14px;
+  animation: fadeIn 0.45s ease;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.polaroid-frame {
+  background: var(--white);
+  color: var(--purple-deep);
+  padding: 10px 10px 14px;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 265px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+
+.photo-placeholder {
+  width: 100%;
+  height: 150px;
+  background: #f3e8ff;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.photo-placeholder img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fallback-box {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: #7e22ce;
+  font-size: 0.85rem;
+  padding: 10px;
+}
+
+.polaroid-text {
+  margin-top: 10px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--purple-deep);
+}
+
+.scroll-down-cue {
+  margin: 8px auto 24px;
+  text-decoration: none;
+  color: #e9d5ff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  animation: fadeIn 0.6s ease;
+}
+
+.scroll-arrow {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(233, 213, 255, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: bounceDown 1.4s infinite;
+}
+
+@keyframes bounceDown {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(7px); }
+}
+
+.final-letter-card {
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--purple-deep);
+  max-width: 480px;
+  width: 100%;
+  padding: 26px 22px;
+  border-radius: 20px;
+  margin-top: 10px;
+  text-align: left;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+  animation: fadeIn 0.8s ease;
+}
+
+.letter-ribbon {
+  display: inline-block;
+  background: #f3e8ff;
+  color: #7e22ce;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+}
+
+.final-letter-card h3 {
+  margin-bottom: 12px;
+  color: #7e22ce;
+}
+
+.final-letter-card p {
+  line-height: 1.75;
+  font-size: 0.95rem;
+  white-space: pre-line;
+  min-height: 120px;
+}
+
+.letter-sign {
+  margin-top: 18px;
+  font-weight: 700;
+  text-align: right;
+  color: #9333ea;
+}
+
+.letter-footer-action {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px dashed #d8b4fe;
+  text-align: center;
+}
+
+/* ==========================================
+   TAHAP 4: CREDIT SCENE 6 FOTO LOOPING + POPUP HATI KIRI/KANAN
+   ========================================== */
+.credits-stage {
+  position: relative;
+  justify-content: space-between;
+  padding-top: 56px;
+  padding-bottom: 24px;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* Wadah Pop-up Hati khusus di pinggir kiri & kanan */
+.side-hearts-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 3;
+}
+
+.side-popup-heart {
+  position: absolute;
+  bottom: 10%;
+  font-size: 1.35rem;
+  opacity: 0;
+  filter: drop-shadow(0 0 8px rgba(232, 121, 249, 0.75));
+  animation: popFloatSide var(--dur, 3.2s) ease-out forwards;
+}
+
+@keyframes popFloatSide {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.3) rotate(-10deg);
+  }
+  20% {
+    opacity: 0.95;
+    transform: translateY(-28px) scale(1.15) rotate(8deg);
+  }
+  75% {
+    opacity: 0.85;
+    transform: translateY(-150px) scale(1) rotate(-6deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-230px) scale(0.85) rotate(10deg);
+  }
+}
+
+.credits-header-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  z-index: 10;
+}
+
+.credits-badge {
+  background: rgba(216, 180, 254, 0.2);
+  border: 1px solid rgba(232, 121, 249, 0.5);
+  color: #f5d0fe;
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.credits-header-bar small {
+  color: #cbd5e1;
+  font-size: 0.78rem;
+}
+
+.credits-viewport {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  flex: 1;
+  margin: 14px auto;
+  overflow: hidden;
+  z-index: 5;
+  mask-image: linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%);
+}
+
+.credits-track {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding-bottom: 28px;
+  animation: creditRoll 38s linear infinite;
+}
+
+.credits-viewport:hover .credits-track,
+.credits-viewport:active .credits-track {
+  animation-play-state: paused;
+}
+
+@keyframes creditRoll {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-50%);
+  }
+}
+
+.credit-card {
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--purple-deep);
+  padding: 12px 12px 16px;
+  border-radius: 14px;
+  width: 100%;
+  max-width: px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  text-align: center;
+}
+
+.credit-role {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #9333ea;
+  margin-bottom: 8px;
+}
+
+.credit-photo-box {
+  width: 100%;
+  height: 185px;
+  aspect-ratio: 4 / 3;
+  background: #f3e8ff;
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.credit-photo-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.credit-note {
+  margin-top: 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.credit-ending-banner {
+  padding: 20px 14px;
+  color: #f5d0fe;
+  text-align: center;
+}
+
+.credit-ending-banner h3 {
+  font-size: 1.3rem;
+  margin-bottom: 6px;
+  color: #ffffff;
+}
+
+.credit-ending-banner p {
+  font-size: 0.9rem;
+  color: #e9d5ff;
+}
+
+.credits-controls {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  z-index: 10;
+}
+
+/* ==========================================
+   RESPONSIVE HP LAYAR KECIL (< 380px)
+   ========================================== */
+@media (max-width: 380px) {
+  .envelope {
+    width: 270px;
+    height: 185px;
+  }
+
+  .flap {
+    border-left: 133px solid transparent;
+    border-right: 133px solid transparent;
+    border-top: 86px solid #9333ea;
+  }
+
+  .wax-seal {
+    top: 58px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .wax-seal-inner {
+    width: 32px;
+    height: 32px;
+    font-size: 0.88rem;
+  }
+
+  .recipient-tag {
+    bottom: 12px;
+    padding: 6px 10px;
+  }
+
+  .recipient-tag span {
+    font-size: 0.95rem;
+  }
+
+  .recipient-tag strong {
+    font-size: 1.3rem;
+  }
+
+  .constellation-area {
+    max-width: 225px;
+  }
+
+  .polaroid-frame {
+    max-width: 240px;
+  }
+
+  .photo-placeholder {
+    height: 135px;
+  }
+
+  .final-letter-card {
+    padding: 22px 18px;
+  }
+
+  .credit-card {
+    max-width: 235px;
+  }
+}

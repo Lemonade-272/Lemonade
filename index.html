@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday! 💜</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Canvas untuk efek konfeti -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Tombol Kontrol Musik Pojok -->
+  <button id="music-toggle" class="music-btn hidden" title="Putar / Jeda Musik">
+    🎵 <span id="music-status">Jeda Lagu</span>
+  </button>
+  <audio id="bg-music" loop>
+    <source src="assets/lagu.mp3" type="audio/mpeg" />
+  </audio>
+
+  <!-- TAHAP 1: AMPLOP PEMBUKA -->
+  <section id="stage-envelope" class="stage active">
+    <div class="header-badge">✨ it's 04th December now ✨</div>
+
+    <div class="envelope-wrapper" id="envelope">
+      <div class="envelope">
+        <div class="flap"></div>
+        <div class="envelope-pocket"></div>
+        <div class="wax-seal" aria-hidden="true">
+          <span class="wax-seal-inner">❤</span>
+        </div>
+        <div class="recipient-tag">
+          <span>For:</span>
+          <strong>Alice 💜</strong>
+        </div>
+      </div>
+    </div>
+
+    <p class="hint-text">Surat untukmu 💌</p>
+  </section>
+
+  <!-- GIMMICK MODAL: TOMBOL MENGHINDAR -->
+  <div id="gimmick-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-emoji">🥺💜</div>
+      <h2>Eits, tunggu dulu!</h2>
+      <p id="gimmick-question">Sebelum lanjut tiup lilin, jawab jujur dulu: <strong>Kamu sayang aku nggak?</strong></p>
+      <div class="gimmick-buttons">
+        <button id="btn-yes" class="btn-primary">Sayang Banget! 💜</button>
+        <button id="btn-no" class="btn-secondary">Nggak 😜</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAHAP 2: KUE ULANG TAHUN & TIUP LILIN VIA MIKROFON -->
+  <section id="stage-cake" class="stage hidden">
+    <h1 class="pastel-title">Happy Birthday, Alice! 🎂</h1>
+    <p class="subtitle">Make a wish dulu dalam hati, lalu <strong>tiup ke arah lilinnya kuat</strong> sampai lilinnya mati! 🎙️</p>
+
+    <div class="cake-container" id="cake-box">
+      <div class="cake">
+        <div class="candle" id="candle">
+          <div class="flame" id="flame"></div>
+          <div class="smoke" id="smoke">💨</div>
+        </div>
+        <div class="layer layer-top"></div>
+        <div class="layer layer-bottom"></div>
+        <div class="plate"></div>
+      </div>
+    </div>
+
+    <!-- Bar Kekuatan Tiupan Mikrofon -->
+    <div class="blow-meter-wrap" id="blow-meter-wrap">
+      <div class="blow-meter-bar">
+        <div class="blow-meter-fill" id="blow-meter-fill"></div>
+      </div>
+      <small id="blow-hint">Klik tombol di bawah untuk menyalakan mikrofon 🎙️</small>
+    </div>
+
+    <div class="cake-controls">
+      <button id="btn-mic" class="btn-primary">Aktifkan Mic & Tiup Lilin 🎙️</button>
+    </div>
+
+    <button id="btn-to-sky" class="btn-next hidden">Lanjut Lihat Langit Malam ✨</button>
+  </section>
+
+  <!-- TAHAP 3: LANGIT MALAM RASI BINTANG, POLAROID & SURAT -->
+  <section id="stage-sky" class="stage sky-stage hidden">
+    <div class="sky-header">
+      <h2>Rasi Bintang Harapan 🌟</h2>
+      <p id="sky-instruction">Klik keenam bintang di bawah untuk membuka foto kenangan (<span id="star-count">0</span>/6)</p>
+    </div>
+
+    <!-- Area Konstelasi 6 Bintang -->
+   <div class="constellation-area" id="constellation-area">
+      <svg class="constellation-lines" viewBox="0 0 400 320">
+        <!-- Batang & mata anak panah -->
+        <line id="line-1" x1="75" y1="255" x2="165" y2="185" />
+        <line id="line-2" x1="165" y1="185" x2="325" y2="65" />
+        <!-- Lengkungan busur -->
+        <line id="line-3" x1="185" y1="60" x2="255" y2="120" />
+        <line id="line-4" x1="255" y1="120" x2="305" y2="220" />
+        <!-- Tali busur -->
+        <line id="line-5" x1="185" y1="60" x2="165" y2="185" />
+        <line id="line-6" x1="165" y1="185" x2="305" y2="220" />
+      </svg>
+
+      <!-- 6 Bintang Interaktif (Membentuk Hati) -->
+     <button class="star-node" data-index="0" style="top: 79.7%; left: 18.75%;">⭐</button>
+      <button class="star-node" data-index="1" style="top: 57.8%; left: 41.25%;">⭐</button>
+      <button class="star-node" data-index="2" style="top: 20.3%; left: 81.25%;">⭐</button>
+      <button class="star-node" data-index="3" style="top: 18.75%; left: 46.25%;">⭐</button>
+      <button class="star-node" data-index="4" style="top: 37.5%; left: 63.75%;">⭐</button>
+      <button class="star-node" data-index="5" style="top: 68.75%; left: 76.25%;">⭐</button>
+    </div>
+
+    <!-- Kartu Polaroid (Langsung terlihat penuh tanpa perlu scroll) -->
+    <div id="polaroid-card" class="polaroid-container hidden">
+      <div class="polaroid-frame">
+        <div class="photo-placeholder">
+          <img id="polaroid-img" src="" alt="Foto Kenangan" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <div class="fallback-box">
+            <span>📷 Wadah Foto <strong id="photo-label">1</strong></span>
+            <small>Taruh file di folder assets/</small>
+          </div>
+        </div>
+        <p id="polaroid-caption" class="polaroid-text"></p>
+      </div>
+    </div>
+
+    <!-- Penunjuk Scroll Down (Baru muncul setelah semua 6 bintang diklik) -->
+    <a href="#final-letter" id="scroll-down-cue" class="scroll-down-cue hidden">
+      <span>Semua bintang terbuka! Scroll ke bawah untuk baca surat 💌</span>
+      <div class="scroll-arrow">↓</div>
+    </a>
+
+    <!-- Surat Utama (Baru muncul setelah semua 6 bintang diklik) -->
+    <div id="final-letter" class="final-letter-card hidden">
+      <div class="letter-ribbon">💌 Surat Spesial Untukmu</div>
+      <h3>For My Bbyy Dihari yang Spesial ini 💜</h3>
+      <p id="typewriter-text"></p>
+      <div class="letter-sign">— Dari seseorang yang selalu menyayangimu</div>
+
+      <!-- Tombol Menuju Credit Scene -->
+      <div class="letter-footer-action">
+        <button id="btn-to-credits" class="btn-primary">Lihat Credit Scene 🎬✨</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAHAP 4: CREDIT SCENE 6 FOTO LOOPING + POPUP HATI SAMPING -->
+  <section id="stage-credits" class="stage credits-stage hidden">
+    <!-- Wadah Pop-up Hati khusus sisi kiri & kanan -->
+    <div id="side-hearts-container" class="side-hearts-container" aria-hidden="true"></div>
+
+    <div class="credits-header-bar">
+      <span class="credits-badge">🎬 Special Credits</span>
+      <small>Sentuh / arahkan kursor untuk menjeda guliran</small>
+    </div>
+
+    <div class="credits-viewport">
+      <div id="credits-track" class="credits-track">
+        <!-- Daftar 6 foto credit (looping) otomatis diisi oleh script.js -->
+      </div>
+    </div>
+
+    <div class="credits-controls">
+     
+      <button id="btn-back-sky" class="btn-primary">Kembali ke Surat 💌</button>
+    </div>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>
